@@ -1,25 +1,29 @@
 # Roborock Buddy Card
 
-A friendly dashboard card for Roborock robot vacuums in Home Assistant: a cartoon of your robot and its dock that follows what it's doing, the live map, tap-to-pick rooms, all the controls, dock and brush status, and a **cleaning schedule** you set up right on the card.
+A friendly dashboard card for Roborock robot vacuums in Home Assistant: a clean picture of your robot and its dock that follows what it's doing, the live map, tap-to-pick rooms, all the controls, dock and brush status, and a **cleaning schedule** you set up right on the card.
 
 📖 [Step-by-step guide and live demo](https://mymediabuild.uk/home-assistant-roborock-buddy-card/) · ☕ [Buy me a coffee](https://buymeacoffee.com/bobgreggr)
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=spikey1965&repository=ha-roborock-buddy-card&category=plugin)
 
-![Roborock Buddy Card: cartoon robot on its dock, dock and care status, rooms, map, controls and the schedule](images/card.png)
+![Roborock Buddy Card: the robot on its dock with dock and care status on the left, controls and the schedule on the right](images/card.png)
 
-> **Beta (0.1.1).** It runs every day on my own Roborock Qrevo S and Q7 L5+. If you try it on another model, please [open an issue](https://github.com/spikey1965/ha-roborock-buddy-card/issues) with what works and what doesn't.
+> **Version 1.0.0: a new look and layout.** It has been tested with a pretend robot; earlier versions run on my Qrevo S and Q7 L5+. Coming from 0.5? Your settings carry on working; `split: false`, `map_popup: false` and `acts_top: false` give the older layout. If something looks wrong, please [open an issue](https://github.com/spikey1965/ha-roborock-buddy-card/issues).
 
 ## What it does
 
-- **A cartoon of your robot and dock** that follows what it's doing: asleep on the dock, charging, out cleaning (with a trail), heading home, paused, stuck, washing or drying the mops, and dust clouds while the dock empties the bin.
+- **A picture of your robot and dock** that follows what it's doing: on the dock, charging, out cleaning, heading home, paused, stuck (a red warning triangle), washing or drying the mops, and dust clouds while the dock empties the bin.
+- **Water tank warnings**: an empty clean water tank or a full dirty water tank is marked on the picture, when your dock reports it.
+- **Follows your Home Assistant theme**, light or dark.
+- **A map pop-up**: press **Map, rooms & zones** for the live map, your rooms, and the Zone, Wall and No-go tools.
 - **Four robot types**, picked for you from your robot's own entities: mop-wash dock, self-empty dock, charger only, or no dock.
 - **Name your robot**: tap the name tag and pick a name from the list (Dustbin Hoffman, Moptimus Prime, Jeeves…) or type your own.
 - **A status line that says what it's doing**: "Cleaning · Kitchen", "Charging", "Drying the mops", with a progress bar, and a red banner when it's stuck ("Main brush jammed").
 - **The live map**, with its empty border trimmed off so the rooms are as big as possible.
-- **Tap rooms to clean** them, or one big **Clean all / Pause / Resume** button, plus Dock and Find.
-- **Clean just a zone** (new in 0.2.0): press **Zone**, tap the map for a 1 m box or drag one over the bit you want cleaned (up to five boxes), and press Clean. No setup.
-- **Walls and no-go zones** (new in 0.4.0): press **Wall** or **No-go**, tap the map for a 1 m wall or box (or drag to draw one), drag it to move it, drag the white dots to resize or turn it, then **Save to robot**. Up to 10 of each. Saving replaces all walls and no-go zones on the robot, including any drawn in the Roborock app (Home Assistant can't read those).
+- **Tap rooms to clean** them, numbered in the order you tap them, or one big **Clean all / Pause / Resume** button, plus Dock and Find.
+- **See picked rooms on the map**: they stay bright and the rest fade. The first time, the card asks you to tap that room on the map.
+- **Clean just a zone** (new in 0.2.0): open the map, press **Zone**, tap the map for a 1 m box or drag one over the bit you want cleaned (up to five boxes), and press Clean. No setup.
+- **Walls and no-go zones** (new in 0.4.0): open the map, press **Wall** (an invisible wall) or **No-go**, tap the map for a 1 m wall or box (or drag to draw one), drag it to move it, drag the white dots to resize or turn it, then **Save to robot**. Up to 10 of each. Saving replaces all walls and no-go zones on the robot, including any drawn in the Roborock app (Home Assistant can't read those).
 - **Clean with, suction, mop water and cleaning pattern** as icon buttons. The options that only make sense in the Roborock app (Custom, Smart mode) are left out. Robots that have no cleaning-mode setting in Home Assistant (for example the Saros 20) still get **Clean with: Vacuum / Vac + mop**: Vacuum turns the mop water off, and Vac + mop puts back the water level you last used. Schedules do the same.
 - **Cleaning pattern** (new in 0.3.0): Standard, Deep, Deep+ or Fast, the same setting as the route in the Roborock app. It's always on the card and greys out while the robot only hoovers, because the pattern is for mopping.
 - **Dock and care at a glance**: dock errors, mop drying, clean water, water box and mop pads, and rings for the main brush, side brush, filter, sensors and dock strainer.
@@ -27,7 +31,13 @@ A friendly dashboard card for Roborock robot vacuums in Home Assistant: a cartoo
 - **In English, Spanish or German** (new in 0.5.0): the card follows your Home Assistant language. Room names and your robot's name stay as they are.
 - Phones, tablets and wall panels.
 
+![The map pop-up with a no-go zone and an invisible wall](images/map.png)
+
 ![The four robot types: mop-wash dock, self-empty dock, charger only and no dock](images/robot-types.png)
+
+![An empty clean water tank and a full dirty water tank, marked in red](images/tanks.png)
+
+![The card on a phone in a dark and a light theme](images/themes.png)
 
 ## The schedule
 
@@ -63,7 +73,7 @@ Click the button above. If asked, connect GitHub and click **Add**, then click *
 2. Paste `https://github.com/spikey1965/ha-roborock-buddy-card` and choose the type **Dashboard** if asked.
 3. Find **Roborock Buddy Card** under **New**, open it and click **Install**. Refresh your browser.
 
-Because it's a beta, Marketplace shows a short code such as `f5fa069` instead of a version number, which is normal. To get the numbered beta instead, open the **⋮ menu → Include pre-releases → Include** before you install.
+Marketplace installs version 1.0.0.
 
 The first time you use Marketplace, tick **I understand the risks and agree** and click **Continue**.
 
@@ -72,7 +82,7 @@ The first time you use Marketplace, tick **I understand the risks and agree** an
 ### By hand
 
 1. Download `roborock-buddy-card.js` from the [latest release](https://github.com/spikey1965/ha-roborock-buddy-card/releases) and copy it to `config/www/roborock-buddy-card/`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/roborock-buddy-card/roborock-buddy-card.js?v=0.1.1`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/roborock-buddy-card/roborock-buddy-card.js?v=1.0.0`, type **JavaScript module**.
 3. Refresh your browser.
 
 ## Add the card
@@ -109,6 +119,10 @@ Every option is optional.
 | `map_height` | The smallest height of the map, in pixels (default 300). | `260` |
 | `zones` | `false` hides the Zone button. | `false` |
 | `no_go` | `false` hides the Wall and No-go tools (the plain Zone button comes back). | `false` |
+| `map_popup` | On normally: the map and rooms open in a pop-up. `false` puts the map on the card. | `false` |
+| `split` | On normally: status and battery at the top of the right-hand column. `false` gives a title strip across the top. | `false` |
+| `acts_top` | On normally: Clean all, Dock and Find under the status. `false` puts them lower down. | `false` |
+| `map_rotate` | Turn the map clockwise: `90`, `180` or `270`. | `90` |
 | `carry` | `true` for a robot you carry to this floor: it won't start while it's on its dock, and the picture shows no dock. | `true` |
 | `mode` | Set the cleaning mode before every clean from this card. | `vacuum` |
 | `skip` | Room IDs to leave out of the room list and "Clean all". | `[19]` |
@@ -143,7 +157,7 @@ If the card saves you time, you can [buy me a coffee](https://buymeacoffee.com/b
 
 ## Thanks
 
-Thanks to the Home Assistant Roborock integration and python-roborock developers, who make all of this possible. The cartoon pictures are drawn for this card; Roborock is a trademark of its owner and this project isn't connected to them.
+Thanks to the Home Assistant Roborock integration and python-roborock developers, who make all of this possible. The robot pictures are made for this card; Roborock is a trademark of its owner and this project isn't connected to them.
 
 ## Licence
 
