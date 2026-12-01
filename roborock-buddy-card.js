@@ -8,7 +8,7 @@
 //
 // type: custom:roborock-buddy-card   (every option is optional - see the README)
 // Languages: English, Spanish and German. It follows Home Assistant's language, or set  language: es | de | en
-const ROBOROCK_BUDDY_VERSION = "1.0.0";
+const ROBOROCK_BUDDY_VERSION = "1.0.1";
 
 // Roborock's own replacement intervals, in hours
 const LIFE = { main_brush: ["Main brush", 300, "mdi:brush"], side_brush: ["Side brush", 200, "mdi:fan"], filter: ["Filter", 150, "mdi:air-filter"],
@@ -746,6 +746,15 @@ class RobotVacCard extends HTMLElement {
     const want = mode === "vacuum" ? (now === "off" ? null : "off") : (now !== "off" && this._st(wm) ? null : this._lastWater(wm));
     return want ? this._call("select", "select_option", { option: want }, { entity_id: wm }) : true;
   }
+  // a time left as "2 h 58 min" / "45 min" (Home Assistant shows a seconds sensor as "10,680.00 s")
+  _dur(id) {
+    const s = this._st(id); if (!s) return "–";
+    const v = Number(s.state), u = (s.attributes.unit_of_measurement || "s").toLowerCase();
+    const sec = u === "min" ? v * 60 : u === "h" ? v * 3600 : u === "d" ? v * 86400 : u === "ms" ? v / 1000 : v;
+    if (!isFinite(sec)) return this._fmt(id);
+    const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    return h ? `${h} h ${String(m).padStart(2, "0")} min` : m ? `${m} min` : "< 1 min";
+  }
   _fmt(id) { const s = this._st(id); return s ? (this._hass.formatEntityState?.(s) ?? `${s.state} ${s.attributes.unit_of_measurement || ""}`) : "–"; }
 
   _build() {
@@ -1477,7 +1486,7 @@ class RobotVacCard extends HTMLElement {
     // dock (self-empty / mop-wash docks): whatever of these the integration exposes for this robot
     const dockRows = [
       ["Dock", "mdi:home-outline", this._find("sensor", /dock_error/), s => s.state === "ok" || s.state === "none" ? ["OK", ""] : [s.state.replace(/_/g, " "), "bad"]],
-      ["Mops", "mdi:weather-windy", this._find("sensor", /mop_drying_remaining_time/), s => Number(s.state) > 0 ? ["Drying, " + this._fmt(s.entity_id) + " left", "run"] : ["Dry", ""]],
+      ["Mops", "mdi:weather-windy", this._find("sensor", /mop_drying_remaining_time/), s => Number(s.state) > 0 ? ["Drying, " + this._dur(s.entity_id) + " left", "run"] : ["Dry", ""]],
       ["Clean water", "mdi:cup-water", this._find("binary_sensor", /water_shortage/), s => s.state === "on" ? ["Refill", "warn"] : ["OK", ""]],
       ["Water box", "mdi:water-check-outline", this._find("binary_sensor", /water_box_attached/), s => s.state === "on" ? ["Fitted", ""] : ["Not fitted", "warn"]],
       ["Mop pads", "mdi:checkbox-blank-circle-outline", this._find("binary_sensor", /mop_attached/), s => s.state === "on" ? ["Fitted", ""] : ["Not fitted", "warn"]],
