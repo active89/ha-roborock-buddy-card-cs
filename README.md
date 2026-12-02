@@ -1,6 +1,6 @@
 # Roborock Buddy Card
 
-A friendly dashboard card for Roborock robot vacuums in Home Assistant: a clean picture of your robot and its dock that follows what it's doing, the live map, tap-to-pick rooms, all the controls, dock and brush status, and a **cleaning schedule** you set up right on the card.
+A friendly dashboard card for Roborock robot vacuums in Home Assistant: a picture of your robot and its dock that follows what it's doing, in a **clean or cartoon look (both free)**, the live map, tap-to-pick rooms, all the controls, dock and brush status, and a **cleaning schedule** you set up right on the card.
 
 📖 [Step-by-step guide and live demo](https://mymediabuild.uk/home-assistant-roborock-buddy-card/) · ☕ [Buy me a coffee](https://buymeacoffee.com/bobgreggr)
 
@@ -8,10 +8,13 @@ A friendly dashboard card for Roborock robot vacuums in Home Assistant: a clean 
 
 ![Roborock Buddy Card: the robot on its dock with dock and care status on the left, controls and the schedule on the right](images/card.png)
 
+> **Version 1.1.0: two looks, both free.** Clean (the default) follows your Home Assistant theme; Cartoon gives your robot a friendly face. Switch in the card's **Settings** tab, or set `style: cartoon`.
+>
 > **Version 1.0.0: a new look and layout.** It has been tested with a pretend robot; earlier versions run on my Qrevo S and Q7 L5+. Coming from 0.5? Your settings carry on working; `split: false`, `map_popup: false` and `acts_top: false` give the older layout. If something looks wrong, please [open an issue](https://github.com/spikey1965/ha-roborock-buddy-card/issues).
 
 ## What it does
 
+- **Two looks, both free** (new in 1.1.0): **Clean** follows your theme, light or dark; **Cartoon** gives the robot a face, sleepy on the dock, smiling while it cleans and dizzy when it needs help. Pick one per robot in the card's Settings tab (saved for you, so it follows you to other screens), or set `style:`.
 - **A picture of your robot and dock** that follows what it's doing: on the dock, charging, out cleaning, heading home, paused, stuck (a red warning triangle), washing or drying the mops, and dust clouds while the dock empties the bin.
 - **Water tank warnings**: an empty clean water tank or a full dirty water tank is marked on the picture, when your dock reports it.
 - **Follows your Home Assistant theme**, light or dark.
@@ -38,6 +41,8 @@ A friendly dashboard card for Roborock robot vacuums in Home Assistant: a clean 
 ![An empty clean water tank and a full dirty water tank, marked in red](images/tanks.png)
 
 ![The card on a phone in a dark and a light theme](images/themes.png)
+
+![The Cartoon look: the robot smiling with rosy cheeks while it cleans](images/cartoon.png)
 
 ## The schedule
 
@@ -114,6 +119,7 @@ Every option is optional.
 | `entity` | The vacuum to show. Leave it out if you have only one Roborock. | `vacuum.dusty` |
 | `find` | Instead of `entity`: pick the robot by a word in its entity ID, name or model. | `"q7\|upstairs"` |
 | `name` | The card's title. | `Downstairs` |
+| `style` | The look: `clean` (the default) or `cartoon`. A look picked in the card's Settings tab wins, until you change this. | `cartoon` |
 | `robot_name` | The name on the name tag, if you don't want to rename the robot in Home Assistant. | `Dusty` |
 | `map` | Pin the card to one of the robot's maps (rooms and picture), and load that map before cleaning. For robots with a map per floor. | `Map 1` |
 | `map_height` | The smallest height of the map, in pixels (default 300). | `260` |
