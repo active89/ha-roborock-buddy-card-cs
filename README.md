@@ -1,4 +1,4 @@
-# Roborock Buddy Card
+# Roborock Buddy Card CS
 
 A friendly dashboard card for Roborock robot vacuums in Home Assistant: a picture of your robot and its dock that follows what it's doing, in a **clean or cartoon look (both free)**, the live map, tap-to-pick rooms, all the controls, dock and brush status, and a **cleaning schedule** you set up right on the card.
 
@@ -95,13 +95,13 @@ The first time you use Marketplace, tick **I understand the risks and agree** an
 With one robot, this is all you need:
 
 ```yaml
-type: custom:roborock-buddy-card
+type: custom:roborock-buddy-card-cs
 ```
 
 With two robots, or a robot that has a map for each floor:
 
 ```yaml
-type: custom:roborock-buddy-card
+type: custom:roborock-buddy-card-cs
 name: Downstairs
 entity: vacuum.dusty
 map: Map 0
@@ -134,9 +134,12 @@ Every option is optional.
 | `skip` | Room IDs to leave out of the room list and "Clean all". | `[19]` |
 | `dock` | Force the picture: `wash`, `empty`, `charger` or `none`. Normally picked for you. | `empty` |
 | `schedule` | `false` hides the schedule. | `false` |
+| `look` | Off by default: the Look switch in the Settings tab is hidden and the look comes only from `style`. `true` shows the switch. | `true` |
+| `suction` | `false` hides the Suction buttons. | `false` |
+| `mop_water` | `false` hides the Mop water buttons. | `false` |
+| `pattern` | `false` hides the Cleaning pattern buttons. | `false` |
 | `programs` | `false` hides the Programs section. It shows one button per program (routine) of your robot in the Roborock integration, the buttons under its **Controls**. | `false` |
 | `programs_hide` | Programs to leave out, by button entity ID. | `[button.my_routine]` |
-| `look` | `false` hides the Look switch in the Settings tab. The look then comes only from `style`. | `false` |
 | `also_show` | Your own automations to list (with a switch) in the schedule. | `[automation.evening_clean]` |
 | `notify` | A notify service to tell you when a programme is skipped. | `notify.mobile_app_phone` |
 | `dock_hours` | Shown in the reminder on mop steps if your dock only has power at certain times. | `00:30-07:30` |

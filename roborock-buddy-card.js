@@ -7,7 +7,7 @@
 // and a schedule of cleaning programmes saved as normal Home Assistant automations.
 //
 // Two looks, both free: clean (default, follows your theme) or cartoon (friendly face) - style: clean | cartoon, or Settings > Look
-// type: custom:roborock-buddy-card   (every option is optional - see the README)
+// type: custom:roborock-buddy-card-cs   (every option is optional - see the README)
 // Languages: English, Spanish and German. It follows Home Assistant's language, or set  language: es | de | en
 const ROBOROCK_BUDDY_VERSION = "1.1.0";
 
@@ -676,7 +676,7 @@ class RobotVacCard extends HTMLElement {
   }
   _wanted() { return String(this._config?.style || "").toLowerCase() || "clean"; }   // what the card's settings ask for
   _look() {   // the look picked with the switch wins, until the style: setting is changed
-    const want = this._wanted(), p = this._config.look === false ? null : this._picks?.[this._v], l = p && p.from === want && addOnLook("cartoon") ? p.pick : want;   // look: false hides the switch, so only style: counts
+    const want = this._wanted(), p = this._config.look !== true ? null : this._picks?.[this._v], l = p && p.from === want && addOnLook("cartoon") ? p.pick : want;   // the Look switch is off unless look: true, so only style: counts
     if (l === "clean") return "clean";
     if (addOnLook(l)) return l;
     if (!this._noLook) { this._noLook = true; setTimeout(() => { if (!addOnLook(l)) console.info(`Roborock Buddy: the "${l}" look needs its add-on file, so the clean look is shown.`); }, 5000); }
@@ -684,7 +684,7 @@ class RobotVacCard extends HTMLElement {
   }
   _lookUI() {   // Settings tab: Clean | Cartoon (both built in)
     const r = this.shadowRoot, box = r.getElementById("lookbox"); if (!box) return;
-    box.hidden = this._config.look === false || !addOnLook("cartoon"); if (box.hidden) return;
+    box.hidden = this._config.look !== true || !addOnLook("cartoon"); if (box.hidden) return;
     if (!this._picks && !this._picksP) this._picksP = this._hass.callWS({ type: "frontend/get_user_data", key: LOOK_KEY })
       .then(x => { this._picks ||= x?.value || {}; this._render(); }).catch(() => { this._picks ||= {}; });
     const w = LOOK_WORDS[this._lang] || ["Look", "Cartoon", "Clean"], cur = this._look(), seg = r.getElementById("lookseg"), key = cur + "/" + w[0];
@@ -848,7 +848,7 @@ class RobotVacCard extends HTMLElement {
             <div class="stat"><ha-icon icon="mdi:history"></ha-icon><div><span id="lastL">Last run</span><b id="last">–</b></div></div>
           </div>
           <div id="mopbox" hidden><div class="lbl">Clean with</div><div class="seg" id="mopc"></div></div>
-          <div class="lbl">Suction</div><div class="seg" id="fan"></div>
+          <div id="fanbox"><div class="lbl">Suction</div><div class="seg" id="fan"></div></div>
           <div id="mopbox2" hidden><div class="lbl">Mop water</div><div class="seg" id="mopi"></div></div>
           <div id="routebox" hidden><div class="lbl">Cleaning pattern<small id="routeN"></small></div><div class="seg" id="mopm"></div></div>
           <div id="lookbox" hidden><div class="lbl">Look</div><div class="seg" id="lookseg"></div></div>
@@ -1499,7 +1499,9 @@ class RobotVacCard extends HTMLElement {
     }
 
     this._zoneBtn();
-    const batId = this._find("sensor", /battery/);
+    // the battery sensor: by name (also the German "Batterie"/"Akku" entity IDs), else any sensor of the robot with the battery device class
+    const devs = this._devs(), batId = this._find("sensor", /batter(y|ie)|akku/)
+      || Object.values(h.entities || {}).find(x => devs.has(x.device_id) && x.entity_id.startsWith("sensor.") && h.states[x.entity_id]?.attributes.device_class === "battery")?.entity_id;
     const bat = Number(this._st(batId)?.state ?? a.battery_level), C = 2 * Math.PI * 24;
     r.getElementById("bat").textContent = isNaN(bat) ? "–" : `${bat}%`;
     const br = r.getElementById("batring");
@@ -1544,6 +1546,11 @@ class RobotVacCard extends HTMLElement {
     r.getElementById("mopm").classList.toggle("dim", !mopping);
     r.getElementById("routeN").textContent = mopping ? "" : "for mopping";
     r.getElementById("mopi").previousElementSibling.hidden = r.getElementById("mopi").hidden = !mi;
+    // sections the config switches off: suction: false, mop_water: false, pattern: false
+    const c = this._config;
+    r.getElementById("fanbox").hidden = c.suction === false;
+    if (c.mop_water === false) r.getElementById("mopbox2").hidden = true;
+    if (c.pattern === false) r.getElementById("routebox").hidden = true;
 
     // dock (self-empty / mop-wash docks): whatever of these the integration exposes for this robot
     const dockRows = [
@@ -1877,9 +1884,9 @@ class RobotVacCardEditor extends HTMLElement {
 }
 if (!customElements.get("roborock-buddy-card-cs-editor")) customElements.define("roborock-buddy-card-cs-editor", RobotVacCardEditor);
 
-if (!customElements.get("roborock-buddy-card")) customElements.define("roborock-buddy-card", RobotVacCard);
+if (!customElements.get("roborock-buddy-card-cs")) customElements.define("roborock-buddy-card-cs", RobotVacCard);
 window.customCards = window.customCards || [];
-if (!window.customCards.some(c => c.type === "roborock-buddy-card"))
-  window.customCards.push({ type: "roborock-buddy-card", name: "Roborock Buddy Card", description: "Your robot and dock in a clean or cartoon look, battery and care, and a pop-up map for rooms, zones, walls and no-go zones, with a cleaning schedule", preview: false,
+if (!window.customCards.some(c => c.type === "roborock-buddy-card-cs"))
+  window.customCards.push({ type: "roborock-buddy-card-cs", name: "Roborock Buddy Card CS", description: "Your robot and dock in a clean or cartoon look, battery and care, and a pop-up map for rooms, zones, walls and no-go zones, with a cleaning schedule", preview: false,
     documentationURL: "https://github.com/spikey1965/ha-roborock-buddy-card" });
 console.info(`%c ROBOROCK-BUDDY-CARD %c ${ROBOROCK_BUDDY_VERSION} `, "background:#ffcc00;color:#0f1012;font-weight:700", "background:#0f1012;color:#ffcc00");
