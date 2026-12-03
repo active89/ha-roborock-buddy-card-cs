@@ -122,6 +122,7 @@ Every option is optional.
 | `style` | The look: `clean` (the default) or `cartoon`. A look picked in the card's Settings tab wins, until you change this. | `cartoon` |
 | `robot_name` | The name on the name tag, if you don't want to rename the robot in Home Assistant. | `Dusty` |
 | `map` | Pin the card to one of the robot's maps (rooms and picture), and load that map before cleaning. For robots with a map per floor. | `Map 1` |
+| `floors` | With more than one map the card shows a floor switch (EG / OG …); it swaps rooms and map picture, and the robot loads that map when it is sent to clean. `false` turns the switch off. Or give a list to pick and name the floors. Not used when `map` is set. | `[{name: EG, map: Map 0}, {name: OG, map: Map 1}]` |
 | `map_height` | The smallest height of the map, in pixels (default 300). | `260` |
 | `zones` | `false` hides the Zone button. | `false` |
 | `no_go` | `false` hides the Wall and No-go tools (the plain Zone button comes back). | `false` |
