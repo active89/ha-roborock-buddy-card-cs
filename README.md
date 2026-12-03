@@ -134,8 +134,8 @@ Every option is optional.
 | `skip` | Room IDs to leave out of the room list and "Clean all". | `[19]` |
 | `dock` | Force the picture: `wash`, `empty`, `charger` or `none`. Normally picked for you. | `empty` |
 | `schedule` | `false` hides the schedule. | `false` |
-| `programs` | `false` hides the Programs section. It shows one button per program (routine) of your robot in the Roborock integration, the scenes under its **Controls**. | `false` |
-| `programs_hide` | Programs to leave out, by scene entity ID. | `[scene.my_routine]` |
+| `programs` | `false` hides the Programs section. It shows one button per program (routine) of your robot in the Roborock integration, the buttons under its **Controls**. | `false` |
+| `programs_hide` | Programs to leave out, by button entity ID. | `[button.my_routine]` |
 | `look` | `false` hides the Look switch in the Settings tab. The look then comes only from `style`. | `false` |
 | `also_show` | Your own automations to list (with a switch) in the schedule. | `[automation.evening_clean]` |
 | `notify` | A notify service to tell you when a programme is skipped. | `notify.mobile_app_phone` |

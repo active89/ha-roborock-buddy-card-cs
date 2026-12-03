@@ -767,14 +767,15 @@ class RobotVacCard extends HTMLElement {
     return Object.values(h.entities || {}).find(x => devs.has(x.device_id) && x.entity_id.startsWith(dom + ".")
       && (re.test(x.translation_key || "") || re.test(x.entity_id)))?.entity_id;
   }
-  // "Programs": the routines of the Roborock integration, which Home Assistant shows as scene entities under the robot's Controls
+  // "Programs": the routines of the Roborock integration, which Home Assistant shows as button entities under the robot's Controls
+  // (the integration's own buttons, like resetting a brush or filter, have a translation_key and are left out)
   _programs() {
     const h = this._hass, devs = this._devs(), d = h.devices?.[h.entities?.[this._v]?.device_id], dn = d && (d.name_by_user || d.name) || "";
-    return Object.values(h.entities || {}).filter(x => devs.has(x.device_id) && x.entity_id.startsWith("scene.") && h.states[x.entity_id])
+    return Object.values(h.entities || {}).filter(x => devs.has(x.device_id) && x.entity_id.startsWith("button.") && !x.translation_key && !x.entity_category && !/(^|_)reset_/.test(x.entity_id) && h.states[x.entity_id])
       .map(x => { let n = h.states[x.entity_id].attributes.friendly_name || x.entity_id; if (dn && n.startsWith(dn + " ")) n = n.slice(dn.length + 1); return { id: x.entity_id, name: n }; })
       .sort((a, b) => a.name.localeCompare(b.name));
   }
-  // programs: false hides the section; programs_hide: [scene.x] hides single buttons (both are also in the card editor)
+  // programs: false hides the section; programs_hide: [button.x] hides single buttons (both are also in the card editor)
   _progStrip() {
     const r = this.shadowRoot, wrap = r.getElementById("progwrap"), box = r.getElementById("progseg"); if (!wrap) return;
     const hide = new Set(this._config.programs_hide || []), list = this._config.programs === false ? [] : this._programs().filter(p => !hide.has(p.id));
@@ -782,7 +783,7 @@ class RobotVacCard extends HTMLElement {
     const key = list.map(p => p.id + "|" + p.name).join("\n"); if (box.dataset.k === key) return;
     box.dataset.k = key;
     box.innerHTML = list.map(p => `<button data-id="${esc(p.id)}" title="${esc(p.name)}"><ha-icon icon="mdi:play-circle-outline"></ha-icon><span>${esc(p.name)}</span></button>`).join("");
-    box.querySelectorAll("button").forEach(b => b.onclick = () => { this._call("scene", "turn_on", {}, { entity_id: b.dataset.id }); b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 1500); });
+    box.querySelectorAll("button").forEach(b => b.onclick = () => { this._call("button", "press", {}, { entity_id: b.dataset.id }); b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 1500); });
   }
   _st(id) { const s = id && this._hass.states[id]; return s && !["unknown", "unavailable"].includes(s.state) ? s : null; }
   // Some robots (e.g. Saros 20) have no cleaning_mode select. Their "vacuum only" is mop intensity "off", so the card offers
