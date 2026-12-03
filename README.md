@@ -141,6 +141,8 @@ Every option is optional.
 | `pattern` | `false` hides the Cleaning pattern buttons. | `false` |
 | `programs` | `false` hides the Programs section. It shows one button per program (routine) of your robot in the Roborock integration, the buttons under its **Controls**. | `false` |
 | `programs_hide` | Programs to leave out, by button entity ID. | `[button.my_routine]` |
+| `programs_order` | The order of the Programs buttons, by button entity ID. Programs not listed follow, by name. | `[button.morning, button.evening]` |
+| `programs_icons` | An icon for single programs (`mdi:` name). Default `mdi:play-circle-outline`. | `{button.morning: mdi:weather-sunny}` |
 | `also_show` | Your own automations to list (with a switch) in the schedule. | `[automation.evening_clean]` |
 | `notify` | A notify service to tell you when a programme is skipped. | `notify.mobile_app_phone` |
 | `dock_hours` | Shown in the reminder on mop steps if your dock only has power at certain times. | `00:30-07:30` |

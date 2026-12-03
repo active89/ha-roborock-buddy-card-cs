@@ -774,16 +774,18 @@ class RobotVacCard extends HTMLElement {
     const h = this._hass, devs = this._devs(), d = h.devices?.[h.entities?.[this._v]?.device_id], dn = d && (d.name_by_user || d.name) || "";
     return Object.values(h.entities || {}).filter(x => devs.has(x.device_id) && x.entity_id.startsWith("button.") && !x.translation_key && !x.entity_category && !/(^|_)reset_/.test(x.entity_id) && h.states[x.entity_id])
       .map(x => { let n = h.states[x.entity_id].attributes.friendly_name || x.entity_id; if (dn && n.startsWith(dn + " ")) n = n.slice(dn.length + 1); return { id: x.entity_id, name: n }; })
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => { const o = this._config.programs_order || [], ia = o.indexOf(a.id), ib = o.indexOf(b.id);   // programs_order first, the rest by name
+        return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib) || a.name.localeCompare(b.name); });
   }
-  // programs: false hides the section; programs_hide: [button.x] hides single buttons (both are also in the card editor)
+  // programs: false hides the section; programs_hide: [button.x] hides single buttons; programs_order: [button.a, button.b] sets the order;
+  // programs_icons: {button.a: "mdi:robot-vacuum"} sets the icons (all are also in the card editor)
   _progStrip() {
     const r = this.shadowRoot, wrap = r.getElementById("progwrap"), box = r.getElementById("progseg"); if (!wrap) return;
     const hide = new Set(this._config.programs_hide || []), list = this._config.programs === false ? [] : this._programs().filter(p => !hide.has(p.id));
     wrap.hidden = !list.length; if (!list.length) return;
-    const key = list.map(p => p.id + "|" + p.name).join("\n"); if (box.dataset.k === key) return;
+    const icons = this._config.programs_icons || {}, key = list.map(p => p.id + "|" + p.name + "|" + (icons[p.id] || "")).join("\n"); if (box.dataset.k === key) return;
     box.dataset.k = key;
-    box.innerHTML = list.map(p => `<button data-id="${esc(p.id)}" title="${esc(p.name)}"><ha-icon icon="mdi:play-circle-outline"></ha-icon><span>${esc(p.name)}</span></button>`).join("");
+    box.innerHTML = list.map(p => `<button data-id="${esc(p.id)}" title="${esc(p.name)}"><ha-icon icon="${esc(icons[p.id] || "mdi:play-circle-outline")}"></ha-icon><span>${esc(p.name)}</span></button>`).join("");
     box.querySelectorAll("button").forEach(b => b.onclick = () => { this._call("button", "press", {}, { entity_id: b.dataset.id }); b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 1500); });
   }
   _st(id) { const s = id && this._hass.states[id]; return s && !["unknown", "unavailable"].includes(s.state) ? s : null; }
@@ -1893,7 +1895,8 @@ class RobotVacCardEditor extends HTMLElement {
     const c = this._config, hide = new Set(c.programs_hide || []), progs = this._progs(); this._pl = progs;
     const data = { entity: c.entity || "", name: c.name || "", style: c.style || "clean" };
     EDITOR_TOGGLES.forEach(([k, , def]) => { data[k] = def ? c[k] !== false : c[k] === true; });
-    progs.forEach(p => { data["p:" + p.id] = !hide.has(p.id); });
+    const icons = c.programs_icons || {};
+    progs.forEach((p, i) => { data["p:" + p.id] = { show: !hide.has(p.id), icon: icons[p.id] || "", pos: i + 1 }; });
     this._form.hass = this._hass; this._form.data = data;
     const key = JSON.stringify(progs.map(p => p.id + p.name));
     if (this._sk !== key) {
@@ -1903,7 +1906,11 @@ class RobotVacCardEditor extends HTMLElement {
         { name: "name", label: "Name", selector: { text: {} } },
         { name: "style", label: "Style", selector: { select: { mode: "dropdown", options: [{ value: "clean", label: "Clean" }, { value: "cartoon", label: "Cartoon" }] } } },
         ...EDITOR_TOGGLES.map(([k, label]) => ({ name: k, label, selector: { boolean: {} } })),
-        ...progs.map(p => ({ name: "p:" + p.id, label: "Program: " + p.name, selector: { boolean: {} } })),
+        ...progs.map(p => ({ type: "expandable", name: "p:" + p.id, title: "Program: " + p.name, schema: [
+          { name: "show", label: "Show", selector: { boolean: {} } },
+          { name: "icon", label: "Icon", selector: { icon: {} } },
+          { name: "pos", label: "Position", selector: { number: { min: 1, max: progs.length, mode: "box" } } },
+        ] })),
       ];
     }
   }
@@ -1916,8 +1923,17 @@ class RobotVacCardEditor extends HTMLElement {
       if (k === "floors") { if (v[k] === false) n[k] = false; else if (n[k] === false) delete n[k]; return; }   // a floors: list from YAML stays
       if (def ? v[k] === false : v[k] === true) n[k] = def ? false : true; else delete n[k];
     });
-    const known = new Set(this._pl.map(p => p.id)), hide = [...(n.programs_hide || []).filter(id => !known.has(id)), ...this._pl.filter(p => v["p:" + p.id] === false).map(p => p.id)];
+    const pv = id => v["p:" + id] || {}, known = new Set(this._pl.map(p => p.id));
+    const hide = [...(n.programs_hide || []).filter(id => !known.has(id)), ...this._pl.filter(p => pv(p.id).show === false).map(p => p.id)];
     if (hide.length) n.programs_hide = hide; else delete n.programs_hide;
+    const icons = Object.fromEntries(Object.entries(n.programs_icons || {}).filter(([id]) => !known.has(id)));
+    this._pl.forEach(p => { if (pv(p.id).icon) icons[p.id] = pv(p.id).icon; });
+    if (Object.keys(icons).length) n.programs_icons = icons; else delete n.programs_icons;
+    // position: the program whose number was changed goes before (moved up) or after (moved down) the one it lands on
+    const ranked = this._pl.map((p, i) => { const pos = Number(pv(p.id).pos) || i + 1; return { id: p.id, pos, i, t: Math.sign(pos - (i + 1)) }; })
+      .sort((a, b) => a.pos - b.pos || a.t - b.t || a.i - b.i).map(x => x.id);
+    const byName = [...this._pl].sort((a, b) => a.name.localeCompare(b.name)).map(p => p.id);
+    if (ranked.join() === byName.join()) delete n.programs_order; else n.programs_order = ranked;
     this._config = n;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: n }, bubbles: true, composed: true }));
   }
