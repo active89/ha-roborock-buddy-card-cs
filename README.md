@@ -1,4 +1,4 @@
-# Roborock Buddy Card
+# Roborock Buddy Card CS
 
 A friendly dashboard card for Roborock robot vacuums in Home Assistant: a picture of your robot and its dock that follows what it's doing, in a **clean or cartoon look (both free)**, the live map, tap-to-pick rooms, all the controls, dock and brush status, and a **cleaning schedule** you set up right on the card.
 
@@ -95,13 +95,13 @@ The first time you use Marketplace, tick **I understand the risks and agree** an
 With one robot, this is all you need:
 
 ```yaml
-type: custom:roborock-buddy-card
+type: custom:roborock-buddy-card-cs
 ```
 
 With two robots, or a robot that has a map for each floor:
 
 ```yaml
-type: custom:roborock-buddy-card
+type: custom:roborock-buddy-card-cs
 name: Downstairs
 entity: vacuum.dusty
 map: Map 0

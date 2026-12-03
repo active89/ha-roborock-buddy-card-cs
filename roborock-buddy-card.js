@@ -7,7 +7,7 @@
 // and a schedule of cleaning programmes saved as normal Home Assistant automations.
 //
 // Two looks, both free: clean (default, follows your theme) or cartoon (friendly face) - style: clean | cartoon, or Settings > Look
-// type: custom:roborock-buddy-card   (every option is optional - see the README)
+// type: custom:roborock-buddy-card-cs   (every option is optional - see the README)
 // Languages: English, Spanish and German. It follows Home Assistant's language, or set  language: es | de | en
 const ROBOROCK_BUDDY_VERSION = "1.1.0";
 
@@ -1816,9 +1816,9 @@ const SchedMixin = {
 };
 Object.assign(RobotVacCard.prototype, SchedMixin);
 
-if (!customElements.get("roborock-buddy-card")) customElements.define("roborock-buddy-card", RobotVacCard);
+if (!customElements.get("roborock-buddy-card-cs")) customElements.define("roborock-buddy-card-cs", RobotVacCard);
 window.customCards = window.customCards || [];
-if (!window.customCards.some(c => c.type === "roborock-buddy-card"))
-  window.customCards.push({ type: "roborock-buddy-card", name: "Roborock Buddy Card", description: "Your robot and dock in a clean or cartoon look, battery and care, and a pop-up map for rooms, zones, walls and no-go zones, with a cleaning schedule", preview: false,
+if (!window.customCards.some(c => c.type === "roborock-buddy-card-cs"))
+  window.customCards.push({ type: "roborock-buddy-card-cs", name: "Roborock Buddy Card CS", description: "Your robot and dock in a clean or cartoon look, battery and care, and a pop-up map for rooms, zones, walls and no-go zones, with a cleaning schedule", preview: false,
     documentationURL: "https://github.com/spikey1965/ha-roborock-buddy-card" });
 console.info(`%c ROBOROCK-BUDDY-CARD %c ${ROBOROCK_BUDDY_VERSION} `, "background:#ffcc00;color:#0f1012;font-weight:700", "background:#0f1012;color:#ffcc00");
