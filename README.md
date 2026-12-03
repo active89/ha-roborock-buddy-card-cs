@@ -134,7 +134,10 @@ Every option is optional.
 | `skip` | Room IDs to leave out of the room list and "Clean all". | `[19]` |
 | `dock` | Force the picture: `wash`, `empty`, `charger` or `none`. Normally picked for you. | `empty` |
 | `schedule` | `false` hides the schedule. | `false` |
-| `look` | `false` hides the Look switch in the Settings tab. The look then comes only from `style`. | `false` |
+| `look` | Off by default: the Look switch in the Settings tab is hidden and the look comes only from `style`. `true` shows the switch. | `true` |
+| `suction` | `false` hides the Suction buttons. | `false` |
+| `mop_water` | `false` hides the Mop water buttons. | `false` |
+| `pattern` | `false` hides the Cleaning pattern buttons. | `false` |
 | `also_show` | Your own automations to list (with a switch) in the schedule. | `[automation.evening_clean]` |
 | `notify` | A notify service to tell you when a programme is skipped. | `notify.mobile_app_phone` |
 | `dock_hours` | Shown in the reminder on mop steps if your dock only has power at certain times. | `00:30-07:30` |

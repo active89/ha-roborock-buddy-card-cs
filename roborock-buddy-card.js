@@ -676,7 +676,7 @@ class RobotVacCard extends HTMLElement {
   }
   _wanted() { return String(this._config?.style || "").toLowerCase() || "clean"; }   // what the card's settings ask for
   _look() {   // the look picked with the switch wins, until the style: setting is changed
-    const want = this._wanted(), p = this._config.look === false ? null : this._picks?.[this._v], l = p && p.from === want && addOnLook("cartoon") ? p.pick : want;   // look: false hides the switch, so only style: counts
+    const want = this._wanted(), p = this._config.look !== true ? null : this._picks?.[this._v], l = p && p.from === want && addOnLook("cartoon") ? p.pick : want;   // the Look switch is off unless look: true, so only style: counts
     if (l === "clean") return "clean";
     if (addOnLook(l)) return l;
     if (!this._noLook) { this._noLook = true; setTimeout(() => { if (!addOnLook(l)) console.info(`Roborock Buddy: the "${l}" look needs its add-on file, so the clean look is shown.`); }, 5000); }
@@ -684,7 +684,7 @@ class RobotVacCard extends HTMLElement {
   }
   _lookUI() {   // Settings tab: Clean | Cartoon (both built in)
     const r = this.shadowRoot, box = r.getElementById("lookbox"); if (!box) return;
-    box.hidden = this._config.look === false || !addOnLook("cartoon"); if (box.hidden) return;
+    box.hidden = this._config.look !== true || !addOnLook("cartoon"); if (box.hidden) return;
     if (!this._picks && !this._picksP) this._picksP = this._hass.callWS({ type: "frontend/get_user_data", key: LOOK_KEY })
       .then(x => { this._picks ||= x?.value || {}; this._render(); }).catch(() => { this._picks ||= {}; });
     const w = LOOK_WORDS[this._lang] || ["Look", "Cartoon", "Clean"], cur = this._look(), seg = r.getElementById("lookseg"), key = cur + "/" + w[0];
@@ -829,7 +829,7 @@ class RobotVacCard extends HTMLElement {
             <div class="stat"><ha-icon icon="mdi:history"></ha-icon><div><span id="lastL">Last run</span><b id="last">–</b></div></div>
           </div>
           <div id="mopbox" hidden><div class="lbl">Clean with</div><div class="seg" id="mopc"></div></div>
-          <div class="lbl">Suction</div><div class="seg" id="fan"></div>
+          <div id="fanbox"><div class="lbl">Suction</div><div class="seg" id="fan"></div></div>
           <div id="mopbox2" hidden><div class="lbl">Mop water</div><div class="seg" id="mopi"></div></div>
           <div id="routebox" hidden><div class="lbl">Cleaning pattern<small id="routeN"></small></div><div class="seg" id="mopm"></div></div>
           <div id="lookbox" hidden><div class="lbl">Look</div><div class="seg" id="lookseg"></div></div>
@@ -1524,6 +1524,11 @@ class RobotVacCard extends HTMLElement {
     r.getElementById("mopm").classList.toggle("dim", !mopping);
     r.getElementById("routeN").textContent = mopping ? "" : "for mopping";
     r.getElementById("mopi").previousElementSibling.hidden = r.getElementById("mopi").hidden = !mi;
+    // sections the config switches off: suction: false, mop_water: false, pattern: false
+    const c = this._config;
+    r.getElementById("fanbox").hidden = c.suction === false;
+    if (c.mop_water === false) r.getElementById("mopbox2").hidden = true;
+    if (c.pattern === false) r.getElementById("routebox").hidden = true;
 
     // dock (self-empty / mop-wash docks): whatever of these the integration exposes for this robot
     const dockRows = [
