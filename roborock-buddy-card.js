@@ -676,7 +676,7 @@ class RobotVacCard extends HTMLElement {
   }
   _wanted() { return String(this._config?.style || "").toLowerCase() || "clean"; }   // what the card's settings ask for
   _look() {   // the look picked with the switch wins, until the style: setting is changed
-    const want = this._wanted(), p = this._picks?.[this._v], l = p && p.from === want && addOnLook("cartoon") ? p.pick : want;
+    const want = this._wanted(), p = this._config.look === false ? null : this._picks?.[this._v], l = p && p.from === want && addOnLook("cartoon") ? p.pick : want;   // look: false hides the switch, so only style: counts
     if (l === "clean") return "clean";
     if (addOnLook(l)) return l;
     if (!this._noLook) { this._noLook = true; setTimeout(() => { if (!addOnLook(l)) console.info(`Roborock Buddy: the "${l}" look needs its add-on file, so the clean look is shown.`); }, 5000); }
@@ -684,7 +684,7 @@ class RobotVacCard extends HTMLElement {
   }
   _lookUI() {   // Settings tab: Clean | Cartoon (both built in)
     const r = this.shadowRoot, box = r.getElementById("lookbox"); if (!box) return;
-    box.hidden = !addOnLook("cartoon"); if (box.hidden) return;
+    box.hidden = this._config.look === false || !addOnLook("cartoon"); if (box.hidden) return;
     if (!this._picks && !this._picksP) this._picksP = this._hass.callWS({ type: "frontend/get_user_data", key: LOOK_KEY })
       .then(x => { this._picks ||= x?.value || {}; this._render(); }).catch(() => { this._picks ||= {}; });
     const w = LOOK_WORDS[this._lang] || ["Look", "Cartoon", "Clean"], cur = this._look(), seg = r.getElementById("lookseg"), key = cur + "/" + w[0];
