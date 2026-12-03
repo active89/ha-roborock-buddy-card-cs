@@ -374,7 +374,7 @@ button ha-icon { --mdc-icon-size:20px; }
   background:transparent; border-color:transparent; color:var(--muted); border-radius:10px; }
 .seg button span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
 .seg button.on { background:var(--fg); color:#0b1a2e; box-shadow:0 2px 8px #0003; }
-.seg.dim { opacity:.4; pointer-events:none; } .lbl small { text-transform:none; letter-spacing:0; font-weight:600; }
+.seg.dim { opacity:.4; pointer-events:none; } .progs { flex-wrap:wrap; } .progs button { flex:1 1 30%; } .lbl small { text-transform:none; letter-spacing:0; font-weight:600; }
 .chips { display:flex; flex-wrap:wrap; gap:7px; }
 .chip { display:flex; align-items:center; gap:7px; padding:6px 11px 6px 8px; border-radius:999px; background:#ffffff12; font-size:13px; }
 .chip ha-icon { --mdc-icon-size:18px; color:var(--ok); } .chip span { color:var(--muted); } .chip b { font-weight:700; }
@@ -462,7 +462,7 @@ const I18N = {
     "Clean all": "Limpiar todo", "Pause": "Pausa", "Resume": "Reanudar", "Dock": "Base", "Rooms": "Habitaciones", "Zone": "Zona",
     "Pick rooms to clean": "Elige habitaciones", "Draw a box on the map": "Dibuja un recuadro en el mapa", "Map": "Mapa",
     "Draw boxes on the map and clean just those": "Dibuja recuadros en el mapa y limpia solo eso",
-    "Suction": "Succión", "Clean with": "Limpiar con", "Mop water": "Agua de la mopa", "Cleaning pattern": "Patrón de limpieza",
+    "Programs": "Programas", "Suction": "Succión", "Clean with": "Limpiar con", "Mop water": "Agua de la mopa", "Cleaning pattern": "Patrón de limpieza",
     "for mopping": "para fregar", "Area": "Área", "Battery": "Batería", "Care": "Mantenimiento", "Schedule": "Programación",
     "Vacuum": "Aspirar", "Vac + mop": "Aspirar + fregar", "Mop": "Fregar", "Hoover": "Aspirar", "Hoover + mop": "Aspirar + fregar",
     "Quiet": "Silencioso", "Balanced": "Equilibrado", "Turbo": "Turbo", "Max": "Máx.", "Max+": "Máx.+", "Off": "Apagado",
@@ -520,7 +520,7 @@ const I18N = {
     "Clean all": "Alles reinigen", "Pause": "Pause", "Resume": "Fortsetzen", "Dock": "Station", "Rooms": "Räume", "Zone": "Zone",
     "Pick rooms to clean": "Räume auswählen", "Draw a box on the map": "Rechteck auf der Karte zeichnen", "Map": "Karte",
     "Draw boxes on the map and clean just those": "Rechtecke auf der Karte zeichnen und nur diese reinigen",
-    "Suction": "Saugstärke", "Clean with": "Reinigen mit", "Mop water": "Wassermenge", "Cleaning pattern": "Reinigungsmuster",
+    "Programs": "Programme", "Suction": "Saugstärke", "Clean with": "Reinigen mit", "Mop water": "Wassermenge", "Cleaning pattern": "Reinigungsmuster",
     "for mopping": "beim Wischen", "Area": "Fläche", "Battery": "Akku", "Care": "Pflege", "Schedule": "Zeitplan",
     "Vacuum": "Saugen", "Vac + mop": "Saugen + Wischen", "Mop": "Wischen", "Hoover": "Saugen", "Hoover + mop": "Saugen + Wischen",
     "Quiet": "Leise", "Balanced": "Normal", "Turbo": "Turbo", "Max": "Max", "Max+": "Max+", "Off": "Aus",
@@ -727,6 +727,7 @@ class RobotVacCard extends HTMLElement {
   }
   getCardSize() { return 10; }
   static getStubConfig() { return {}; }
+  static getConfigElement() { return document.createElement("roborock-buddy-card-cs-editor"); }
   set hass(h) { this._hass = h; this._render(); }
 
   _vac() {
@@ -765,6 +766,24 @@ class RobotVacCard extends HTMLElement {
     const h = this._hass, devs = this._devs();
     return Object.values(h.entities || {}).find(x => devs.has(x.device_id) && x.entity_id.startsWith(dom + ".")
       && (re.test(x.translation_key || "") || re.test(x.entity_id)))?.entity_id;
+  }
+  // "Programs": the routines of the Roborock integration, which Home Assistant shows as button entities under the robot's Controls
+  // (the integration's own buttons, like resetting a brush or filter, have a translation_key and are left out)
+  _programs() {
+    const h = this._hass, devs = this._devs(), d = h.devices?.[h.entities?.[this._v]?.device_id], dn = d && (d.name_by_user || d.name) || "";
+    return Object.values(h.entities || {}).filter(x => devs.has(x.device_id) && x.entity_id.startsWith("button.") && !x.translation_key && !x.entity_category && !/(^|_)reset_/.test(x.entity_id) && h.states[x.entity_id])
+      .map(x => { let n = h.states[x.entity_id].attributes.friendly_name || x.entity_id; if (dn && n.startsWith(dn + " ")) n = n.slice(dn.length + 1); return { id: x.entity_id, name: n }; })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  // programs: false hides the section; programs_hide: [button.x] hides single buttons (both are also in the card editor)
+  _progStrip() {
+    const r = this.shadowRoot, wrap = r.getElementById("progwrap"), box = r.getElementById("progseg"); if (!wrap) return;
+    const hide = new Set(this._config.programs_hide || []), list = this._config.programs === false ? [] : this._programs().filter(p => !hide.has(p.id));
+    wrap.hidden = !list.length; if (!list.length) return;
+    const key = list.map(p => p.id + "|" + p.name).join("\n"); if (box.dataset.k === key) return;
+    box.dataset.k = key;
+    box.innerHTML = list.map(p => `<button data-id="${esc(p.id)}" title="${esc(p.name)}"><ha-icon icon="mdi:play-circle-outline"></ha-icon><span>${esc(p.name)}</span></button>`).join("");
+    box.querySelectorAll("button").forEach(b => b.onclick = () => { this._call("button", "press", {}, { entity_id: b.dataset.id }); b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 1500); });
   }
   _st(id) { const s = id && this._hass.states[id]; return s && !["unknown", "unavailable"].includes(s.state) ? s : null; }
   // Some robots (e.g. Saros 20) have no cleaning_mode select. Their "vacuum only" is mop intensity "off", so the card offers
@@ -833,6 +852,7 @@ class RobotVacCard extends HTMLElement {
           <div id="mopbox2" hidden><div class="lbl">Mop water</div><div class="seg" id="mopi"></div></div>
           <div id="routebox" hidden><div class="lbl">Cleaning pattern<small id="routeN"></small></div><div class="seg" id="mopm"></div></div>
           <div id="lookbox" hidden><div class="lbl">Look</div><div class="seg" id="lookseg"></div></div>
+          <div id="progwrap" hidden><div class="lbl">Programs</div><div class="seg progs" id="progseg"></div></div>
           <div id="schedwrap" hidden><div class="lbl">Schedule</div><div id="schedbox"></div></div>
           <div class="bin" id="bin" hidden><ha-icon icon="mdi:delete-outline"></ha-icon><span id="binT"></span><button id="emptied">Emptied</button></div>
           <div class="err" id="err"></div>
@@ -1429,7 +1449,7 @@ class RobotVacCard extends HTMLElement {
     const progKey = this._schedIds().join();   // (re)load programmes when they're added or removed anywhere
     if (progKey !== this._progKey && !this._progsLoading) { this._progKey = progKey; this._progsLoading = true; this._schedLoad().then(() => { this._progsLoading = false; this._schedStrip(); }); }
     const r = this.shadowRoot, v = h.states[this._v], a = v.attributes;
-    this._schedStrip();
+    this._schedStrip(); this._progStrip();
     r.getElementById("name").textContent = this._config.name || a.friendly_name || "Vacuum";
     if (this._config.map_height) r.getElementById("card").style.setProperty("--vac-map-height", `${parseInt(this._config.map_height, 10)}px`);
 
@@ -1817,6 +1837,52 @@ const SchedMixin = {
   },
 };
 Object.assign(RobotVacCard.prototype, SchedMixin);
+
+// the card editor: the main on/off options and one switch per program (the routines of the Roborock integration)
+const EDITOR_TOGGLES = [["schedule", "Schedule", true], ["suction", "Suction", true], ["mop_water", "Mop water", true], ["pattern", "Cleaning pattern", true], ["look", "Look switch", false], ["programs", "Programs", true]];
+class RobotVacCardEditor extends HTMLElement {
+  setConfig(c) { this._config = c || {}; this._draw(); }
+  set hass(h) { this._hass = h; this._draw(); }
+  _progs() {
+    try { const t = new RobotVacCard(); t._config = this._config; t._hass = this._hass; t._v = t._vac(); return t._v ? t._programs() : []; } catch (e) { return []; }
+  }
+  _draw() {
+    if (!this._hass || !this._config) return;
+    if (!this._form) {
+      this._form = document.createElement("ha-form"); this.appendChild(this._form);
+      this._form.computeLabel = sc => sc.label || sc.name;
+      this._form.addEventListener("value-changed", ev => this._changed(ev));
+    }
+    const c = this._config, hide = new Set(c.programs_hide || []), progs = this._progs(); this._pl = progs;
+    const data = { entity: c.entity || "", name: c.name || "", style: c.style || "clean" };
+    EDITOR_TOGGLES.forEach(([k, , def]) => { data[k] = def ? c[k] !== false : c[k] === true; });
+    progs.forEach(p => { data["p:" + p.id] = !hide.has(p.id); });
+    this._form.hass = this._hass; this._form.data = data;
+    const key = JSON.stringify(progs.map(p => p.id + p.name));
+    if (this._sk !== key) {
+      this._sk = key;
+      this._form.schema = [
+        { name: "entity", label: "Vacuum", selector: { entity: { domain: "vacuum" } } },
+        { name: "name", label: "Name", selector: { text: {} } },
+        { name: "style", label: "Style", selector: { select: { mode: "dropdown", options: [{ value: "clean", label: "Clean" }, { value: "cartoon", label: "Cartoon" }] } } },
+        ...EDITOR_TOGGLES.map(([k, label]) => ({ name: k, label, selector: { boolean: {} } })),
+        ...progs.map(p => ({ name: "p:" + p.id, label: "Program: " + p.name, selector: { boolean: {} } })),
+      ];
+    }
+  }
+  _changed(ev) {
+    ev.stopPropagation();
+    const v = ev.detail.value, n = { ...this._config };
+    ["entity", "name"].forEach(k => { if (v[k]) n[k] = v[k]; else delete n[k]; });
+    if (v.style && v.style !== "clean") n.style = v.style; else delete n.style;
+    EDITOR_TOGGLES.forEach(([k, , def]) => { if (def ? v[k] === false : v[k] === true) n[k] = def ? false : true; else delete n[k]; });
+    const known = new Set(this._pl.map(p => p.id)), hide = [...(n.programs_hide || []).filter(id => !known.has(id)), ...this._pl.filter(p => v["p:" + p.id] === false).map(p => p.id)];
+    if (hide.length) n.programs_hide = hide; else delete n.programs_hide;
+    this._config = n;
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: n }, bubbles: true, composed: true }));
+  }
+}
+if (!customElements.get("roborock-buddy-card-cs-editor")) customElements.define("roborock-buddy-card-cs-editor", RobotVacCardEditor);
 
 if (!customElements.get("roborock-buddy-card-cs")) customElements.define("roborock-buddy-card-cs", RobotVacCard);
 window.customCards = window.customCards || [];

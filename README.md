@@ -138,6 +138,8 @@ Every option is optional.
 | `suction` | `false` hides the Suction buttons. | `false` |
 | `mop_water` | `false` hides the Mop water buttons. | `false` |
 | `pattern` | `false` hides the Cleaning pattern buttons. | `false` |
+| `programs` | `false` hides the Programs section. It shows one button per program (routine) of your robot in the Roborock integration, the buttons under its **Controls**. | `false` |
+| `programs_hide` | Programs to leave out, by button entity ID. | `[button.my_routine]` |
 | `also_show` | Your own automations to list (with a switch) in the schedule. | `[automation.evening_clean]` |
 | `notify` | A notify service to tell you when a programme is skipped. | `notify.mobile_app_phone` |
 | `dock_hours` | Shown in the reminder on mop steps if your dock only has power at certain times. | `00:30-07:30` |
