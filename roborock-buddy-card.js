@@ -1509,7 +1509,7 @@ class RobotVacCard extends HTMLElement {
     r.getElementById("chg").hidden = this._st(this._find("binary_sensor", /(^|_)charging$/))?.state !== "on";
     r.getElementById("area").textContent = this._fmt(this._find("sensor", /(^|\.|_)cleaning_area$/));
     r.getElementById("time").textContent = this._fmt(this._find("sensor", /(^|\.|_)cleaning_time$/));
-    const [lastL, last] = this._when(this._st(this._find("sensor", /last_clean_begin/))?.state) || [];
+    const [lastL, last] = this._when(this._st(this._find("sensor", /last_clean_begin|reinigungsbeginn/))?.state) || [];
     r.getElementById("lastL").textContent = lastL || "Last run"; r.getElementById("last").textContent = last || "–";
 
     const busy = v.state === "cleaning", paused = v.state === "paused";
