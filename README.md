@@ -95,13 +95,13 @@ The first time you use Marketplace, tick **I understand the risks and agree** an
 With one robot, this is all you need:
 
 ```yaml
-type: custom:roborock-buddy-card
+type: custom:roborock-buddy-card-cs
 ```
 
 With two robots, or a robot that has a map for each floor:
 
 ```yaml
-type: custom:roborock-buddy-card
+type: custom:roborock-buddy-card-cs
 name: Downstairs
 entity: vacuum.dusty
 map: Map 0
