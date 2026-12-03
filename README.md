@@ -1,4 +1,4 @@
-# Roborock Buddy Card
+# Roborock Buddy Card CS
 
 A friendly dashboard card for Roborock robot vacuums in Home Assistant: a picture of your robot and its dock that follows what it's doing, in a **clean or cartoon look (both free)**, the live map, tap-to-pick rooms, all the controls, dock and brush status, and a **cleaning schedule** you set up right on the card.
 

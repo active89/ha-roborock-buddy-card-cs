@@ -1814,6 +1814,6 @@ Object.assign(RobotVacCard.prototype, SchedMixin);
 if (!customElements.get("roborock-buddy-card")) customElements.define("roborock-buddy-card", RobotVacCard);
 window.customCards = window.customCards || [];
 if (!window.customCards.some(c => c.type === "roborock-buddy-card"))
-  window.customCards.push({ type: "roborock-buddy-card", name: "Roborock Buddy Card", description: "Your robot and dock in a clean or cartoon look, battery and care, and a pop-up map for rooms, zones, walls and no-go zones, with a cleaning schedule", preview: false,
+  window.customCards.push({ type: "roborock-buddy-card", name: "Roborock Buddy Card CS", description: "Your robot and dock in a clean or cartoon look, battery and care, and a pop-up map for rooms, zones, walls and no-go zones, with a cleaning schedule", preview: false,
     documentationURL: "https://github.com/spikey1965/ha-roborock-buddy-card" });
 console.info(`%c ROBOROCK-BUDDY-CARD %c ${ROBOROCK_BUDDY_VERSION} `, "background:#ffcc00;color:#0f1012;font-weight:700", "background:#0f1012;color:#ffcc00");
