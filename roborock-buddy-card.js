@@ -1479,7 +1479,9 @@ class RobotVacCard extends HTMLElement {
     }
 
     this._zoneBtn();
-    const batId = this._find("sensor", /battery/);
+    // the battery sensor: by name (also the German "Batterie"/"Akku" entity IDs), else any sensor of the robot with the battery device class
+    const devs = this._devs(), batId = this._find("sensor", /batter(y|ie)|akku/)
+      || Object.values(h.entities || {}).find(x => devs.has(x.device_id) && x.entity_id.startsWith("sensor.") && h.states[x.entity_id]?.attributes.device_class === "battery")?.entity_id;
     const bat = Number(this._st(batId)?.state ?? a.battery_level), C = 2 * Math.PI * 24;
     r.getElementById("bat").textContent = isNaN(bat) ? "–" : `${bat}%`;
     const br = r.getElementById("batring");
