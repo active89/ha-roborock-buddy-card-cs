@@ -214,23 +214,6 @@ const CLEAN_EXTRA = "\n" + ".maplaunch > ha-icon, .maplaunch small, .maplaunch .
 const cardCss = (look, css) => addOnLook(look)?.css(css) ?? cleanCss(css) + CLEAN_EXTRA;
 
 // ---- the cartoon look: built in and free since 1.1.0 (pick it with  style: cartoon  or in Settings > Look)
-// the friendly face (cartoon look only): awake, asleep, or dizzy when it needs help
-const artFace = (rb, mood) => {
-  const k = rb.k, er = k * 0.15, [lx, ly] = rb.at("eyeL"), [rx] = rb.at("eyeR"), [mx, my] = rb.at("mouth");
-  const ink = `stroke="${ART_INK}" stroke-linecap="round" stroke-linejoin="round" fill="none"`, w = f1(k * 0.055);
-  const cheeks = ["cheekL", "cheekR"].map(p => { const [x, y] = rb.at(p); return `<ellipse cx="${x}" cy="${y}" rx="${f1(er * 0.95)}" ry="${f1(er * 0.55)}" fill="#ff8fab" opacity=".7"/>`; }).join("");
-  if (mood === "bad") {
-    const sr = er * 1.35, swirl = x => { let d = `M${x} ${ly}`; for (let t = 0.5; t <= 15.5; t += 0.5) d += `L${f1(x + Math.cos(t) * sr * t / 16)} ${f1(ly + Math.sin(t) * sr * t / 16)}`;
-      return `<circle cx="${x}" cy="${ly}" r="${f1(sr * 1.12)}" fill="#fff" ${`stroke="${ART_INK}"`} stroke-width="${f1(w * 0.6)}"/><path class="swirl" d="${d}" ${ink} stroke-width="${f1(w * 0.75)}"/>`; };
-    return swirl(lx) + swirl(rx) + `<path d="M${f1(mx - k * 0.24)} ${my}q${f1(k * 0.08)} ${f1(-k * 0.11)} ${f1(k * 0.16)} 0t${f1(k * 0.16)} 0t${f1(k * 0.16)} 0" ${ink} stroke-width="${w}"/>`;
-  }
-  if (mood === "sleep") {
-    const lid = x => `M${f1(x - er)} ${ly}q${f1(er)} ${f1(er * 0.75)} ${f1(er * 2)} 0`;
-    return cheeks + `<path d="${lid(lx)}${lid(rx)}M${f1(mx - k * 0.1)} ${f1(my - k * 0.02)}q${f1(k * 0.1)} ${f1(k * 0.07)} ${f1(k * 0.2)} 0" ${ink} stroke-width="${w}"/>`;
-  }
-  const eye = x => `<ellipse cx="${x}" cy="${ly}" rx="${f1(er)}" ry="${f1(er * 1.25)}" fill="#161d27"/><circle cx="${f1(x + er * 0.35)}" cy="${f1(ly - er * 0.45)}" r="${f1(er * 0.4)}" fill="#fff"/><circle cx="${f1(x - er * 0.32)}" cy="${f1(ly + er * 0.5)}" r="${f1(er * 0.18)}" fill="#fff" opacity=".85"/>`;
-  return cheeks + `<g class="eyes"><g class="look">${eye(lx)}${eye(rx)}</g></g><path d="M${f1(mx - k * 0.17)} ${f1(my - k * 0.04)}q${f1(k * 0.17)} ${f1(k * 0.16)} ${f1(k * 0.34)} 0" ${ink} stroke-width="${w}"/>`;
-};
 const CARTOON_CSS = `
 /* cartoon look */
 :host { --solid:#1f2b3d; --sel:var(--acc); --on-sel:#0b1a2b; }
@@ -250,7 +233,7 @@ const CARTOON_CSS = `
 @keyframes dzx { from { transform:translateX(-33px); } to { transform:translateX(33px); } }
 @keyframes dzy { from { transform:translateY(-9px); } to { transform:translateY(9px); } }
 `;
-(window.RoborockBuddyLooks ??= {}).cartoon = { robot: "clean", face: artFace, css: css => css + CARTOON_CSS,
+(window.RoborockBuddyLooks ??= {}).cartoon = { robot: "clean", css: css => css + CARTOON_CSS,
   dizzy: (tx, ty) => `<g class="dizzy" transform="translate(${tx} ${f1(ty - 13)}) scale(.85)"><ellipse class="halo" rx="33" ry="9"/>${[0, 1, 2].map(i => `<g class="ox o${i}"><g class="oy o${i}"><path d="M0 -7L2 -2.2L7 -2L3 1L4.4 6L0 3.2L-4.4 6L-3 1L-7 -2L-2 -2.2Z" fill="${["#ffd84d", "#d8b4fe", "#ffd84d"][i]}" stroke="${ART_INK}" stroke-width="1.3" stroke-linejoin="round"/></g></g>`).join("")}</g>` };
 
 const LOOK_KEY = "robot_vac_look", LOOK_WORDS = { es: ["Aspecto", "Dibujo", "Sencillo"], de: ["Aussehen", "Comic", "Schlicht"] };
