@@ -119,6 +119,7 @@ Every option is optional.
 | `entity` | The vacuum to show. Leave it out if you have only one Roborock. | `vacuum.dusty` |
 | `find` | Instead of `entity`: pick the robot by a word in its entity ID, name or model. | `"q7\|upstairs"` |
 | `name` | The card's title. | `Downstairs` |
+| `back_path` | Shows a back button at the top right that opens this dashboard path. Without it there is no button. | `/lovelace/home` |
 | `style` | The look: `clean` (the default) or `cartoon`. A look picked in the card's Settings tab wins, until you change this. | `cartoon` |
 | `robot_name` | The name on the name tag, if you don't want to rename the robot in Home Assistant. | `Dusty` |
 | `map` | Pin the card to one of the robot's maps (rooms and picture), and load that map before cleaning. For robots with a map per floor. | `Map 1` |
