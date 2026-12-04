@@ -971,10 +971,11 @@ class RobotVacCard extends HTMLElement {
   // to one map; floors: [{name: EG, map: Map 0}, ...] picks and names the floors. _activeMap() is the map the card shows and cleans on.
   _floors() {
     const c = this._config; if (c.map || c.floors === false) return [];
-    if (Array.isArray(c.floors)) return c.floors.filter(f => f && f.map).map(f => ({ name: String(f.name || f.map), map: String(f.map) }));
+    if (Array.isArray(c.floors)) return c.floors.filter(f => f && f.map).map(f => ({ name: String(f.name || f.map), map: String(f.map), image: f.image ? String(f.image) : "" }));
     const o = this._st(this._find("select", /selected_map/))?.attributes.options || [];
-    return o.length > 1 ? o.map(m => ({ name: m, map: m })) : [];
+    return o.length > 1 ? o.map(m => ({ name: m, map: m, image: "" })) : [];
   }
+  _mapOptions() { return this._st(this._find("select", /selected_map/))?.attributes.options || []; }   // all maps of the robot, for the card editor
   _activeMap() {
     const f = this._floors(); if (!f.length) return this._config.map || "";
     if (this._floor && f.some(x => x.map === this._floor)) return this._floor;
@@ -1534,7 +1535,9 @@ class RobotVacCard extends HTMLElement {
     const am = String(this._activeMap() || "").toLowerCase(), slug = am.replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), fname = x => String(h.states[x.entity_id]?.attributes.friendly_name || "").toLowerCase();
     const byName = am && imgs.find(x => fname(x) === am || fname(x).endsWith(" " + am) || (slug && x.entity_id.endsWith("_" + slug)));
     const byNum = N !== null && imgs.find(x => new RegExp(`_(map|karte)_${N}$`).test(x.entity_id) || new RegExp(`(map|karte) ${N}$`).test(fname(x)));
-    const pick = byName || byNum || imgs[0];
+    // an image entity set in the config wins: floors: [{name, map, image}] for a floor, map_image for a card pinned with map:
+    const cfgImg = this._floors().find(x => x.map === this._activeMap())?.image || (!this._floors().length ? this._config.map_image : "");
+    const pick = cfgImg && h.states[cfgImg] ? { entity_id: cfgImg } : byName || byNum || imgs[0];
     const map = this._st(pick?.entity_id); this._mapEnt = pick?.entity_id;
     const mapBox = r.getElementById("map");
     if (map?.attributes.entity_picture) {
@@ -1892,6 +1895,9 @@ const EDITOR_TOGGLES = [["schedule", "Schedule", true], ["suction", "Suction", t
 class RobotVacCardEditor extends HTMLElement {
   setConfig(c) { this._config = c || {}; this._draw(); }
   set hass(h) { this._hass = h; this._draw(); }
+  _maps() {
+    try { const t = new RobotVacCard(); t._config = this._config; t._hass = this._hass; t._v = t._vac(); return t._v ? t._mapOptions() : []; } catch (e) { return []; }
+  }
   _progs() {
     try { const t = new RobotVacCard(); t._config = this._config; t._hass = this._hass; t._v = t._vac(); return t._v ? t._programs() : []; } catch (e) { return []; }
   }
@@ -1905,10 +1911,12 @@ class RobotVacCardEditor extends HTMLElement {
     const c = this._config, hide = new Set(c.programs_hide || []), progs = this._progs(); this._pl = progs;
     const data = { entity: c.entity || "", name: c.name || "", back_path: c.back_path || "", style: c.style || "clean" };
     EDITOR_TOGGLES.forEach(([k, , def]) => { data[k] = def ? c[k] !== false : c[k] === true; });
-    const icons = c.programs_icons || {};
+    const icons = c.programs_icons || {}, fl = Array.isArray(c.floors) ? c.floors : [], maps = this._maps(); this._ml = maps;
+    maps.forEach(m => { const f = fl.find(x => x && String(x.map) === m) || {}; data["m:" + m] = { name: f.name || m, image: f.image || "" }; });
+    data.map_image = c.map_image || "";
     progs.forEach((p, i) => { data["p:" + p.id] = { show: !hide.has(p.id), icon: icons[p.id] || "", pos: i + 1 }; });
     this._form.hass = this._hass; this._form.data = data;
-    const key = JSON.stringify(progs.map(p => p.id + p.name));
+    const key = JSON.stringify([progs.map(p => p.id + p.name), maps, !!c.map]);
     if (this._sk !== key) {
       this._sk = key;
       this._form.schema = [
@@ -1917,6 +1925,11 @@ class RobotVacCardEditor extends HTMLElement {
         { name: "back_path", label: "Back button path (e.g. /lovelace/0)", selector: { text: {} } },
         { name: "style", label: "Style", selector: { select: { mode: "dropdown", options: [{ value: "clean", label: "Clean" }, { value: "cartoon", label: "Cartoon" }] } } },
         ...EDITOR_TOGGLES.map(([k, label]) => ({ name: k, label, selector: { boolean: {} } })),
+        ...(c.map ? [{ name: "map_image", label: "Map image entity (for the pinned map)", selector: { entity: { domain: "image" } } }] : []),
+        ...maps.map(m => ({ type: "expandable", name: "m:" + m, title: "Floor: " + m, schema: [
+          { name: "name", label: "Name (e.g. EG)", selector: { text: {} } },
+          { name: "image", label: "Map image entity", selector: { entity: { domain: "image" } } },
+        ] })),
         ...progs.map(p => ({ type: "expandable", name: "p:" + p.id, title: "Program: " + p.name, schema: [
           { name: "show", label: "Show", selector: { boolean: {} } },
           { name: "icon", label: "Icon", selector: { icon: {} } },
@@ -1934,6 +1947,12 @@ class RobotVacCardEditor extends HTMLElement {
       if (k === "floors") { if (v[k] === false) n[k] = false; else if (n[k] === false) delete n[k]; return; }   // a floors: list from YAML stays
       if (def ? v[k] === false : v[k] === true) n[k] = def ? false : true; else delete n[k];
     });
+    // floors: names and image entities for each map; kept out of the config while everything is at its default
+    if (this._ml.length) {
+      const fl = this._ml.map(m => { const x = v["m:" + m] || {}; return { name: x.name || m, map: m, ...(x.image ? { image: x.image } : {}) }; });
+      if (fl.some(f => f.name !== f.map || f.image)) { if (n.floors !== false) n.floors = fl; } else if (Array.isArray(n.floors)) delete n.floors;
+    }
+    if (v.map_image) n.map_image = v.map_image; else delete n.map_image;
     const pv = id => v["p:" + id] || {}, known = new Set(this._pl.map(p => p.id));
     const hide = [...(n.programs_hide || []).filter(id => !known.has(id)), ...this._pl.filter(p => pv(p.id).show === false).map(p => p.id)];
     if (hide.length) n.programs_hide = hide; else delete n.programs_hide;
