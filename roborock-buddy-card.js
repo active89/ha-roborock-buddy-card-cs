@@ -304,6 +304,9 @@ button.nametag { border:0; cursor:pointer; font-family:inherit; } button.nametag
 .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
 .ring circle { fill:none; stroke-width:5; } .ring .bg { stroke:#ffffff22; } .ring .fg { stroke:var(--ok); stroke-linecap:round; transition:stroke-dashoffset .6s, stroke .3s; }
 .ring b { position:absolute; inset:0; display:grid; place-items:center; font-size:14px; font-variant-numeric:tabular-nums; }
+.sceneart .ring { position:absolute; left:2px; top:44px; width:46px; height:46px; z-index:1; } .sceneart .ring b { font-size:12px; }
+.back { flex:none; width:44px; height:44px; border-radius:50%; border:0; cursor:pointer; display:grid; place-items:center; background:color-mix(in srgb, var(--fg) 10%, transparent); color:var(--fg); }
+.back ha-icon { --mdc-icon-size:22px; }
 .ring ha-icon { position:absolute; right:-2px; bottom:-2px; --mdc-icon-size:18px; color:var(--warn); background:#0b1a2e; border-radius:50%; }
 .prog { height:4px; border-radius:2px; background:#ffffff1f; overflow:hidden; margin:-6px 0 14px; }
 .prog i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--acc),var(--acc2)); transition:width .6s; }
@@ -828,13 +831,14 @@ class RobotVacCard extends HTMLElement {
     r.innerHTML = `<style>${cardCss(this._look(), CSS + SCHED_CSS)}</style><ha-card id="card">
       <div class="head">
         <div class="title"><div class="name" id="name"></div><div class="status"><i class="dot"></i><b id="st"></b><span id="sub"></span></div></div>
-        <div class="ring" title="Battery"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" id="batring" cx="29" cy="29" r="24"
-          stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><b id="bat">–</b><ha-icon id="chg" icon="mdi:lightning-bolt" hidden></ha-icon></div>
+        <button class="back" id="backBtn" title="Back" hidden><ha-icon icon="mdi:arrow-left"></ha-icon></button>
       </div>
       <div class="prog" id="prog" hidden><i id="progbar"></i></div>
       <div class="alert" id="alert" hidden><ha-icon icon="mdi:alert-circle"></ha-icon><span id="alertT"></span></div>
       <div class="body">
-        <div class="panel"><div class="scene" id="scene"><div class="sceneart"><button class="nametag" id="nameBtn" title="Name your robot"><ha-icon icon="mdi:robot-vacuum"></ha-icon><span id="robotName"></span><ha-icon class="pen" icon="mdi:pencil"></ha-icon></button><div id="art"></div></div>
+        <div class="panel"><div class="scene" id="scene"><div class="sceneart"><button class="nametag" id="nameBtn" title="Name your robot"><ha-icon icon="mdi:robot-vacuum"></ha-icon><span id="robotName"></span><ha-icon class="pen" icon="mdi:pencil"></ha-icon></button>
+<div class="ring" title="Battery"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" id="batring" cx="29" cy="29" r="24"
+          stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><b id="bat">–</b><ha-icon id="chg" icon="mdi:lightning-bolt" hidden></ha-icon></div><div id="art"></div></div>
           <div class="sceneinfo"><div id="dockbox" hidden><div class="lbl">Dock</div><div class="chips" id="dock2"></div></div><div class="lbl">Care</div><div class="life" id="life"></div></div></div>
           <div id="floorbox" hidden><div class="seg" id="floorseg"></div></div>
           <div class="lbl">Rooms</div><div class="rooms" id="rooms"><span class="setup">Loading rooms…</span></div>
@@ -1490,6 +1494,8 @@ class RobotVacCard extends HTMLElement {
     const r = this.shadowRoot, v = h.states[this._v], a = v.attributes;
     this._schedStrip(); this._progStrip();
     r.getElementById("name").textContent = this._config.name || a.friendly_name || "Vacuum";
+    const back = r.getElementById("backBtn");   // back_path: "/lovelace/home" shows a back button that opens that dashboard path
+    if (back) { back.hidden = !this._config.back_path; back.onclick = () => { history.pushState(null, "", this._config.back_path); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }; }
     if (this._config.map_height) r.getElementById("card").style.setProperty("--vac-map-height", `${parseInt(this._config.map_height, 10)}px`);
 
     // status line: vacuum state + the richer status sensor, current room while cleaning, error text when stuck
@@ -1524,7 +1530,11 @@ class RobotVacCard extends HTMLElement {
     r.getElementById("progbar").style.width = `${Math.min(100, prog || 0)}%`;
 
     const N = this._mapN(), imgs = Object.values(h.entities).filter(x => x.device_id === h.entities[this._v]?.device_id && x.entity_id.startsWith("image."));
-    const pick = (N !== null && imgs.find(x => x.entity_id.endsWith(`_map_${N}`))) || imgs[0];
+    // the picture of the shown floor: by the map's name (EG), else by its number (entity ID ending in _map_0 or the German _karte_0)
+    const am = String(this._activeMap() || "").toLowerCase(), slug = am.replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), fname = x => String(h.states[x.entity_id]?.attributes.friendly_name || "").toLowerCase();
+    const byName = am && imgs.find(x => fname(x) === am || fname(x).endsWith(" " + am) || (slug && x.entity_id.endsWith("_" + slug)));
+    const byNum = N !== null && imgs.find(x => new RegExp(`_(map|karte)_${N}$`).test(x.entity_id) || new RegExp(`(map|karte) ${N}$`).test(fname(x)));
+    const pick = byName || byNum || imgs[0];
     const map = this._st(pick?.entity_id); this._mapEnt = pick?.entity_id;
     const mapBox = r.getElementById("map");
     if (map?.attributes.entity_picture) {
@@ -1893,7 +1903,7 @@ class RobotVacCardEditor extends HTMLElement {
       this._form.addEventListener("value-changed", ev => this._changed(ev));
     }
     const c = this._config, hide = new Set(c.programs_hide || []), progs = this._progs(); this._pl = progs;
-    const data = { entity: c.entity || "", name: c.name || "", style: c.style || "clean" };
+    const data = { entity: c.entity || "", name: c.name || "", back_path: c.back_path || "", style: c.style || "clean" };
     EDITOR_TOGGLES.forEach(([k, , def]) => { data[k] = def ? c[k] !== false : c[k] === true; });
     const icons = c.programs_icons || {};
     progs.forEach((p, i) => { data["p:" + p.id] = { show: !hide.has(p.id), icon: icons[p.id] || "", pos: i + 1 }; });
@@ -1904,6 +1914,7 @@ class RobotVacCardEditor extends HTMLElement {
       this._form.schema = [
         { name: "entity", label: "Vacuum", selector: { entity: { domain: "vacuum" } } },
         { name: "name", label: "Name", selector: { text: {} } },
+        { name: "back_path", label: "Back button path (e.g. /lovelace/0)", selector: { text: {} } },
         { name: "style", label: "Style", selector: { select: { mode: "dropdown", options: [{ value: "clean", label: "Clean" }, { value: "cartoon", label: "Cartoon" }] } } },
         ...EDITOR_TOGGLES.map(([k, label]) => ({ name: k, label, selector: { boolean: {} } })),
         ...progs.map(p => ({ type: "expandable", name: "p:" + p.id, title: "Program: " + p.name, schema: [
@@ -1917,7 +1928,7 @@ class RobotVacCardEditor extends HTMLElement {
   _changed(ev) {
     ev.stopPropagation();
     const v = ev.detail.value, n = { ...this._config };
-    ["entity", "name"].forEach(k => { if (v[k]) n[k] = v[k]; else delete n[k]; });
+    ["entity", "name", "back_path"].forEach(k => { if (v[k]) n[k] = v[k]; else delete n[k]; });
     if (v.style && v.style !== "clean") n.style = v.style; else delete n.style;
     EDITOR_TOGGLES.forEach(([k, , def]) => {
       if (k === "floors") { if (v[k] === false) n[k] = false; else if (n[k] === false) delete n[k]; return; }   // a floors: list from YAML stays
